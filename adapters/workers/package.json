@@ -1,0 +1,24 @@
+{
+  "name": "@plainese/workers",
+  "version": "0.1.0",
+  "description": "Plainese Cloudflare Workers adapter: Ingest Worker (OTLP HTTP/JSON, JSONL), queue consumer, canaries, weekly report.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler d1 migrations apply plainese --local && wrangler dev",
+    "tenant:create": "node scripts/create-tenant.ts",
+    "test": "vitest run",
+    "typecheck": "wrangler types --check && tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@plainese/core": "file:../../core"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}

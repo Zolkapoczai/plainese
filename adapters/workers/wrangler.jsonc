@@ -1,0 +1,22 @@
+// Ingest Worker (PILOT-TECH-TERV.md 6.1, A path). Local only for now: the D1 database and the queue
+// exist in Miniflare (wrangler dev, vitest). Before the first deploy create them with
+// `wrangler d1 create plainese --jurisdiction eu` and `wrangler queues create plainese-hops`,
+// then put the real database_id here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "plainese-ingest",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "plainese",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "queues": {
+    "producers": [{ "binding": "HOPS", "queue": "plainese-hops" }],
+    "consumers": [{ "queue": "plainese-hops", "max_batch_size": 100, "max_batch_timeout": 5, "max_retries": 3 }]
+  }
+}
