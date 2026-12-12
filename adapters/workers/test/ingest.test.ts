@@ -61,6 +61,15 @@ describe('ingest worker', () => {
     expect(dump).not.toContain('Login fails');
   });
 
+  it('keeps hops with the same hop_id in different conversations, and stores a retried hop once', async () => {
+    const t = await tenant('Per Conversation');
+    const lines = ['c1', 'c2'].map((c) => JSON.stringify({ conversation_id: c, hop_id: 'h1', ts: TS, payload: 'Ticket created.' })).join('\n');
+    await send(post('/v1/jsonl', t.key, lines));
+    await send(post('/v1/jsonl', t.key, lines));
+    const { results } = await env.DB.prepare('SELECT conversation_id FROM hops WHERE tenant_id = ? ORDER BY conversation_id').bind(t.id).all();
+    expect(results).toEqual([{ conversation_id: 'c1' }, { conversation_id: 'c2' }]);
+  });
+
   it('accepts gzipped OTLP JSON and reports rejected spans as partial success', async () => {
     const t = await tenant('Otel Co');
     const gz = new Response(new Blob([JSON.stringify(TRACE)]).stream().pipeThrough(new CompressionStream('gzip')));

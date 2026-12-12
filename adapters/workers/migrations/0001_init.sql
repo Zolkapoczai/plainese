@@ -30,7 +30,8 @@ CREATE TABLE hops (
   policy_version  TEXT NOT NULL,
   canary          TEXT,                   -- canary kind; NULL for real traffic
   record          TEXT NOT NULL,          -- the core LedgerRecord, canonical JSON
-  PRIMARY KEY (tenant_id, hop_id, direction)
+  -- hop ids are often numbered per conversation (h1, h2, ...), so the conversation is part of the key
+  PRIMARY KEY (tenant_id, conversation_id, hop_id, direction)
 );
 
 CREATE INDEX hops_tenant_ts ON hops (tenant_id, ts);
