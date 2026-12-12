@@ -1,0 +1,23 @@
+{
+  "name": "@plainese/core",
+  "version": "0.1.0",
+  "description": "Plainese core: hop model, tier-0 legibility scoring, policy evaluation, hash-chained ledger. Pure TypeScript, no runtime dependencies, runs on Workers, workerd and Node.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "bench": "node bench/tier0.ts",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
