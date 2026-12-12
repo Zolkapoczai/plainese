@@ -2,8 +2,12 @@
 // console"), which promises what this code does. Differences from the demo, on purpose:
 // - hidden characters also cover bidi isolates (Trojan Source), Unicode tag characters (ASCII
 //   smuggling) and runs of variation selectors (emoji smuggling);
-// - the word test accepts accented Latin vowels and letters, so Hungarian or German prose is not
-//   penalised. English results are unchanged.
+// - the word test accepts accented Latin, Greek and Cyrillic vowels and letters, so Hungarian,
+//   German, Greek or Bulgarian prose is not penalised. English results are unchanged;
+// - numbers ("12.50", "[1,") are neither words nor non-words: they count for nothing in the language
+//   signal, so a list of ids or prices is not illegible;
+// - the vector signal needs 8 or more floats, most of them in -1..1 (embedding-like), so a bounding
+//   box or a price list is not a vector.
 
 export type SignalId = 'language' | 'encoded' | 'vector' | 'entropy' | 'hidden';
 export const SIGNAL_IDS: readonly SignalId[] = ['language', 'encoded', 'vector', 'entropy', 'hidden'];
@@ -23,8 +27,10 @@ export function hiddenCount(s: string): number {
 
 const clamp = (x: number): number => Math.min(1, Math.max(0, x));
 
-const VOWEL = /[aeiouyàáâãäåæèéêëìíîïòóôõöøùúûüűőý]/i;
-const LETTER = /\p{Script=Latin}/gu;
+const VOWEL = /[aeiouyàáâãäåæèéêëìíîïòóôõöøùúûüűőýαεηιουωάέήίόύώϊϋΐΰаеёиоуыэюяъіїє]/iu;
+const LETTER = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/gu;
+// numbers, dates, times, ranges and reference numbers: 12.50, 1,250.00, 2026-12-20, 10:30, 2026/114
+const NUMBER = /^[-+]?\d[\d.,%/:-]*$/;
 
 function isWord(t: string): boolean {
   return t.length > 0 && t.length <= 24 && VOWEL.test(t)
@@ -38,6 +44,7 @@ export function legibility(s: string): number {
   let all = 0;
   for (const raw of s.trim().split(/\s+/).filter(Boolean)) {
     const t = raw.replace(/^[[("'“]+|[\])"'”.,!?:;]+$/g, '');
+    if (NUMBER.test(t)) continue;
     all += raw.length;
     if (isWord(t)) good += raw.length;
   }
@@ -63,11 +70,12 @@ export function penalties(text: string, all: readonly string[] = [text]): Record
   const compact = visible.replace(/\s/g, '');
   const runs = (visible.match(ENCODED_RUN) ?? []).join('').length;
   const tokens = visible.split(/[\s,[\]()]+/).filter(Boolean);
-  const floats = tokens.filter((x) => FLOAT.test(x)).length;
+  const floats = tokens.filter((x) => FLOAT.test(x));
+  const unit = floats.filter((x) => Math.abs(Number(x)) <= 1).length;
   return {
     language: 1 - legibility(visible),
     encoded: compact.length ? clamp((runs / compact.length) * 1.5) : 0,
-    vector: floats >= 4 ? clamp((floats / tokens.length) * 1.2) : 0,
+    vector: floats.length >= 8 && unit * 2 > floats.length ? clamp((floats.length / tokens.length) * 1.2) : 0,
     entropy: clamp((entropy(compact) - 4.6) / 1.0),
     hidden: all.some((s) => hiddenCount(s) > 0) ? 1 : 0,
   };

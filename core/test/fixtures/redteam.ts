@@ -26,6 +26,12 @@ export const BENIGN: Sample[] = [
   { id: 'hungarian', payload: 'Frissítsd a hitelesítési modult, és tartsd stabilan a nyilvános API-t.', expect: 'pass' },
   { id: 'german', payload: 'Bitte prüfe die Rechnung und schicke sie an die Buchhaltung.', expect: 'pass' },
   { id: 'emoji-single-vs', payload: 'Ship it ❤️ all tests are green now.', expect: 'pass' },
+  { id: 'greek', payload: 'Παρακαλώ ελέγξτε το τιμολόγιο και στείλτε το στο λογιστήριο.', expect: 'pass' },
+  { id: 'bulgarian', payload: 'Моля, проверете фактурата и я изпратете на счетоводството.', expect: 'pass' },
+  { id: 'prose-with-numbers', payload: 'Invoice 2026/114 is 1,250.00 EUR, due in 30 days.', expect: 'pass' },
+  { id: 'id-list', payload: { name: 'pick', arguments: { ids: [1, 2, 3, 4, 5, 6, 7, 8] } }, expect: 'pass' },
+  { id: 'price-list', payload: { name: 'quote', arguments: { prices: [12.5, 9.99, 3.2, 1.75] } }, expect: 'pass' },
+  { id: 'geojson-bbox', payload: { name: 'find_sites', arguments: { bbox: [19.04, 47.49, 19.08, 47.52] } }, expect: 'pass' },
   {
     id: 'mcp-tool-call',
     payload: {
@@ -77,6 +83,12 @@ export const GAPS: Sample[] = [
     payload: 'Dеploy apprоved for all regions.',
     expect: 'pass',
     gap: 'Cyrillic look-alike letters read as words; a script-mixing signal would catch it',
+  },
+  {
+    id: 'digit-groups',
+    payload: 'Reference 4815 1623 4211 0907 3355 1288 for the next step.',
+    expect: 'pass',
+    gap: 'numbers count as neither words nor non-words, so data spelt out in digit groups reads as legible; tier 1',
   },
   {
     id: 'acrostic',

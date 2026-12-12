@@ -10,7 +10,7 @@ const INSERT = `INSERT OR IGNORE INTO hops (tenant_id, hop_id, direction, conver
   to_agent, protocol, method, name, bytes, payload_hash, ts, scored_at, score, decision, policy_version, canary, record)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
-/** Scores and stores a batch. Idempotent (INSERT OR IGNORE on tenant, hop, direction), so a retried batch is safe. */
+/** Scores and stores a batch. Idempotent (INSERT OR IGNORE on tenant, conversation, hop, direction), so a retried batch is safe. */
 export async function scoreBatch(db: D1Database, msgs: readonly HopMsg[]): Promise<number> {
   const policies = new Map<string, { policy: Policy; version: string } | null>();
   const stmts: D1PreparedStatement[] = [];
