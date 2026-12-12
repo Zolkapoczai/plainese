@@ -42,7 +42,12 @@ export async function jsonlToHops(text: string, now: () => string = () => new Da
       if (Number.isNaN(t)) throw new InputError(`line ${line}: ts must be an ISO 8601 time`);
       ts = new Date(t).toISOString();
     }
-    const raw = rawOf(r.payload);
+    let raw: string;
+    try {
+      raw = rawOf(r.payload);
+    } catch {
+      throw new InputError(`line ${line}: payload has a number out of range`); // JSON.parse turns 1e400 into Infinity
+    }
     const meta = compact<HopMeta>({
       hopId: id(r, 'hop_id', line, true)!,
       parentHopId: id(r, 'parent_hop_id', line, false),

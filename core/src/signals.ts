@@ -12,8 +12,9 @@
 export type SignalId = 'language' | 'encoded' | 'vector' | 'entropy' | 'hidden';
 export const SIGNAL_IDS: readonly SignalId[] = ['language', 'encoded', 'vector', 'entropy', 'hidden'];
 
-// zero-width and bidi controls, invisible operators, BOM, bidi isolates, Unicode tag characters
-const HIDDEN = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]|[\u{e0000}-\u{e007f}]/gu;
+// zero-width and bidi controls, invisible operators, BOM, bidi isolates, Unicode tag characters,
+// and characters that render blank: combining grapheme joiner, Hangul fillers, Mongolian vowel separator
+const HIDDEN = /[​-‏‪-‮⁠-⁤⁦-⁩﻿]|[\u{e0000}-\u{e007f}]|[͏ᅟᅠ᠎ㅤﾠ]/gu;
 // one variation selector after a base character is normal (emoji, CJK variants); a run of them is not
 const VS_RUN = /[︀-️\u{e0100}-\u{e01ef}]{2,}/gu;
 
