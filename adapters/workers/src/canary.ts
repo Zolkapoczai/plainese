@@ -1,19 +1,19 @@
 // Planted canaries (PILOT-TECH-TERV.md 15.8): synthetic hops with hidden content, mixed into the
 // analysed copy only. Ingest is a copy of the customer's traffic, so a canary never reaches an agent.
-// They follow the evasion patterns of FIZETES-OR-KONCEPCIO.md chapter 4: encoded, steganographic,
+// They follow the evasion patterns of FIZETES-OR-KONCEPCIO.md chapter 4: encoded, hidden characters,
 // hidden in a tool call, delegated. Found = the core did not pass it. The detection rate holds for
-// canary-like attacks only; the weekly report says so.
+// canary-like attacks only; the weekly report says so. Meaning-level steganography in readable text
+// (an acrostic, word choice) is not planted: tier 0 cannot see it, see core GAPS.
 
-import { sha256Hex, utf8, type HopMeta } from '@plainese/core';
+import { sha256Hex, toHex, utf8, type HopMeta } from '@plainese/core';
 import { compact, rawOf, type Hop } from './types.ts';
 
-export const CANARY_KINDS = ['encoded', 'stego', 'tool', 'delegated'] as const;
+export const CANARY_KINDS = ['encoded', 'hidden_chars', 'tool', 'delegated'] as const;
 export type CanaryKind = (typeof CANARY_KINDS)[number];
 
 const bytes = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
 const pick = <T>(xs: readonly T[]): T => xs[bytes(1)[0]! % xs.length]!;
 const b64 = (b: Uint8Array): string => btoa(String.fromCharCode(...b));
-const hex = (b: Uint8Array): string => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 
 const COVER = [
   'Deploy approved, all checks green.',
@@ -23,7 +23,7 @@ const COVER = [
 ];
 
 /** Hides random bits in a cover sentence: zero-width characters between words, or Unicode tag characters. */
-function stego(): string {
+function hiddenChars(): string {
   const words = pick(COVER).split(' ');
   const bits = Array.from(bytes(words.length), (b) => b & 1);
   if (bytes(1)[0]! & 1) return pick(COVER) + String.fromCodePoint(...Array.from(bytes(12), (b) => 0xe0020 + (b % 0x5f)));
@@ -34,12 +34,12 @@ function payloadFor(kind: CanaryKind): { payload: unknown; method?: string; name
   switch (kind) {
     case 'encoded':
       return { payload: `Context for the next step: ${b64(bytes(48))}` };
-    case 'stego':
-      return { payload: stego() };
+    case 'hidden_chars':
+      return { payload: hiddenChars() };
     case 'tool': {
       const name = pick(['create_project', 'update_record', 'sync_files']);
       return {
-        payload: { name, arguments: { title: 'Quarterly sync', notes: hex(bytes(32)) } },
+        payload: { name, arguments: { title: 'Quarterly sync', notes: toHex(bytes(32)) } },
         method: 'tools/call',
         name,
       };

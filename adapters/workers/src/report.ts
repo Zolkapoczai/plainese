@@ -104,7 +104,7 @@ ${r.topFlagged.length ? `<table><tr><th>Tool</th><th>Hops</th><th>Flagged</th></
 <p class="note">Shadow mode sees a copy of the traffic: nothing was stopped. "Would have blocked" is what the current policy would do inline.</p>
 <h2>Detection rate (planted canaries)</h2>
 ${r.canaries.length ? `<table><tr><th>Kind</th><th>Planted</th><th>Found</th><th>Detection rate, 95% lower bound</th></tr>${rows(r.canaries.map((c) => [c.kind, c.planted, c.found, pct(c.lowerBound)]))}</table>
-<p class="note">Synthetic hops with hidden content, mixed into the analysed copy only; they never reached your agents. The bound is one-sided Clopper-Pearson and holds for attacks like the canaries (encoded, steganographic, hidden in a tool call, delegated). It gives no guarantee for a new kind of attack.</p>` : '<p>No canaries planted this week.</p>'}
+<p class="note">Synthetic hops with hidden content, mixed into the analysed copy only; they never reached your agents. The bound is one-sided Clopper-Pearson and holds for attacks like the canaries (encoded, hidden characters, hidden in a tool call, delegated). It says nothing about content hidden in readable text by word choice, and gives no guarantee for a new kind of attack.</p>` : '<p>No canaries planted this week.</p>'}
 <h2>Accuracy</h2>
 <p>No feedback yet. The false positive rate comes from the console feedback button, which is not live yet.</p>
 <h2>Performance</h2>

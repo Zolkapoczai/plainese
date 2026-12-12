@@ -18,8 +18,9 @@ export async function scoreBatch(db: D1Database, msgs: readonly HopMsg[]): Promi
   for (const m of msgs) {
     if (!policies.has(m.tenantId)) {
       const row = await db.prepare('SELECT policy FROM tenants WHERE id = ?').bind(m.tenantId).first<{ policy: string }>();
-      const policy = row ? asShadow(parsePolicy(JSON.parse(row.policy))) : null;
-      policies.set(m.tenantId, policy && { policy, version: await policyVersion(policy) });
+      const policy = row ? parsePolicy(JSON.parse(row.policy)) : null;
+      // the version is the tenant's own policy, so an auditor can match it; only scoring is forced to shadow
+      policies.set(m.tenantId, policy && { policy: asShadow(policy), version: await policyVersion(policy) });
     }
     const p = policies.get(m.tenantId);
     if (!p) continue; // tenant deleted after ingest: drop, retrying cannot help

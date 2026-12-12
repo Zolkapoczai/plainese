@@ -15,7 +15,7 @@ Every route needs `Authorization: Bearer <API key>`. Only the key's SHA-256 is s
 | `src/index.ts` | Routes, auth, body limit (4 MB, also after gzip), batching within the Queues limits, queue handler |
 | `src/otlp.ts`, `src/jsonl.ts` | Map the input to the core hop model |
 | `src/score.ts` | Consumer: core policy forced to shadow, score, `INSERT OR IGNORE` (a retried batch is safe) |
-| `src/canary.ts` | Planted canaries (15.8): encoded, steganographic, hidden in a tool call, delegated. Analysed copy only |
+| `src/canary.ts` | Planted canaries (15.8): encoded, hidden characters, hidden in a tool call, delegated. Analysed copy only |
 | `src/report.ts` | Weekly report and the one-sided Clopper-Pearson lower bound of the detection rate |
 | `src/tenant.ts`, `scripts/create-tenant.ts` | New tenant: API key, validated policy, canary rate |
 

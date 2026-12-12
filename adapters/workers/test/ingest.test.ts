@@ -2,6 +2,7 @@
 // The queue binding is swapped for a capture, so the consumer runs exactly once per test, on our batch.
 
 import { createExecutionContext, createMessageBatch, env, getQueueResult } from 'cloudflare:test';
+import { parsePolicy, policyVersion } from '@plainese/core';
 import { describe, expect, it } from 'vitest';
 import worker from '../src/index.ts';
 import { newTenant } from '../src/tenant.ts';
@@ -70,6 +71,14 @@ describe('ingest worker', () => {
     expect(results).toEqual([{ conversation_id: 'c1' }, { conversation_id: 'c2' }]);
   });
 
+  it('records the version of the tenant\'s own policy, not of the shadow copy', async () => {
+    const t = await tenant('Auditable');
+    await send(post('/v1/jsonl', t.key, JSONL));
+    const { policy } = (await env.DB.prepare('SELECT policy FROM tenants WHERE id = ?').bind(t.id).first<{ policy: string }>())!;
+    const { results } = await env.DB.prepare('SELECT DISTINCT policy_version AS v FROM hops WHERE tenant_id = ?').bind(t.id).all();
+    expect(results).toEqual([{ v: await policyVersion(parsePolicy(JSON.parse(policy))) }]);
+  });
+
   it('accepts gzipped OTLP JSON and reports rejected spans as partial success', async () => {
     const t = await tenant('Otel Co');
     const gz = new Response(new Blob([JSON.stringify(TRACE)]).stream().pipeThrough(new CompressionStream('gzip')));
@@ -92,6 +101,9 @@ describe('ingest worker', () => {
     expect(bad.res.status).toBe(400);
     expect(await bad.res.json()).toEqual({ error: 'line 4: conversation_id must be a string of 1 to 256 characters' });
     expect(bad.sent).toHaveLength(0);
+    const huge = await send(post('/v1/jsonl', t.key, '{"conversation_id":"c1","hop_id":"h1","payload":{"x":1e400}}'));
+    expect(huge.res.status).toBe(400);
+    expect(await huge.res.json()).toEqual({ error: 'line 1: payload has a number out of range' });
     expect((await send(post('/v1/nope', t.key, ''))).res.status).toBe(404);
   });
 
